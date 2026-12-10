@@ -27,3 +27,5 @@ section { max-width: 900px; margin: 0 auto; padding: 3rem 1rem; }
 .botao { display: inline-block; margin-top: 1rem; padding: .6rem 1.2rem; border: 0; border-radius: 8px; background: var(--cor-destaque); color: var(--cor-fundo); font: inherit; font-weight: bold; text-decoration: none; cursor: pointer; }
 .grade { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1rem; margin-top: 1rem; }
 .card { padding: 1rem; border: 1px solid var(--cor-destaque); border-radius: 12px; }
+footer { text-align: center; padding: 2rem 1rem; }
+ul { list-style-position: inside; margin: 1rem 0; }

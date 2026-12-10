@@ -20,8 +20,8 @@ const total = () => carrinho.reduce((soma, p) => soma + p.preco, 0);
 
 function atualizar() {
   document.querySelector('#itens').innerHTML = carrinho
-    .map((p) => `<li>${p.nome}: ${moeda(p.preco)}</li>`).join('');
-  document.querySelector('#total').textContent = `Total: ${moeda(total())}`;
+   .map((p) => `<li>${p.nome}: ${moeda(p.preco)}</li>`).join('');
+ document.querySelector('#total').textContent = `Total: ${moeda(total())}`;
 }
 
 document.querySelector('#lista').addEventListener('click', (e) => {

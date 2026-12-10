@@ -4,38 +4,54 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>BComBurguer | Lancheria</title>
+  <link href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Nunito:wght@400;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
   <header>
-  <strong>BComBurguer</strong>
-  <nav>
-    <a href="#cardapio">Cardápio</a>
-    <a href="#pedido">Pedido</a>
-    <a href="#contato">Contato</a>
-  </nav>
-</header>
-<main>
-  <section class="banner">
-    <h1>Bateu a fome?</h1>
-    <p>Lanches feitos na hora.</p>
-    <a class="botao" href="#cardapio">Ver cardápio</a>
-  </section>
-  <section id="cardapio">
-    <h2>Cardápio</h2>
-    <div id="lista" class="grade"></div>
-  </section>
-  <section id="pedido">
-  <h2>Seu pedido</h2>
-  <ul id="itens"></ul>
-  <p id="total">Total: R$ 0,00</p>
-  <button id="enviar" class="botao">Enviar pelo WhatsApp</button>
-</section>
-<footer id="contato">
-  <p>Rua Exemplo, 123</p>
-  <p>Aberto de terça a domingo, das 18h às 23h</p>
-</footer>
-</main>
+    <strong class="marca">BComBurguer</strong>
+    <nav>
+      <a href="#cardapio">Cardápio</a>
+      <a href="#pedido">Pedido (<span id="contador">0</span>)</a>
+      <a href="#contato">Contato</a>
+    </nav>
+  </header>
+
+  <main>
+    <section class="banner">
+      <div>
+        <h1>Bateu a fome?</h1>
+        <p>Lanches feitos na hora. Monte seu pedido e mande pelo WhatsApp.</p>
+        <a class="botao" href="#cardapio">Ver cardápio</a>
+      </div>
+      <img src="img/x-bacon.jpg" alt="X-Bacon cortado ao meio">
+    </section>
+
+    <section id="cardapio">
+      <h2>Cardápio</h2>
+      <div class="filtros">
+        <button class="filtro ativo" data-cat="todos">Tudo</button>
+        <button class="filtro" data-cat="lanche">Lanches</button>
+        <button class="filtro" data-cat="porcao">Porções</button>
+        <button class="filtro" data-cat="bebida">Bebidas</button>
+      </div>
+      <div id="lista" class="grade"></div>
+    </section>
+
+    <section id="pedido">
+      <h2>Seu pedido</h2>
+      <ul id="itens"></ul>
+      <p id="total"></p>
+      <button id="enviar" class="botao">Enviar pelo WhatsApp</button>
+    </section>
+  </main>
+
+  <footer id="contato">
+    <p>Rua Exemplo, 123</p>
+    <p>Aberto de terça a domingo, das 18h às 23h</p>
+  </footer>
+
+  <div id="aviso" role="status"></div>
   <script src="js/script.js"></script>
 </body>
 </html>

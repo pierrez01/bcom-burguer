@@ -13,4 +13,26 @@ document.querySelector('#lista').innerHTML = produtos.map((p, i) => `
     <p>${moeda(p.preco)}</p>
     <button class="botao" data-id="${i}">Adicionar</button>
   </article>
-`).join('');g
+`).join('');
+
+const carrinho = [];
+const total = () => carrinho.reduce((soma, p) => soma + p.preco, 0);
+
+function atualizar() {
+  document.querySelector('#itens').innerHTML = carrinho
+    .map((p) => `<li>${p.nome}: ${moeda(p.preco)}</li>`).join('');
+  document.querySelector('#total').textContent = `Total: ${moeda(total())}`;
+}
+
+document.querySelector('#lista').addEventListener('click', (e) => {
+  const id = e.target.dataset.id;
+  if (id === undefined) return;
+  carrinho.push(produtos[id]);
+  atualizar();
+});
+
+document.querySelector('#enviar').addEventListener('click', () => {
+  if (!carrinho.length) return alert('Adicione um item primeiro.');
+  const texto = `Olá! Quero pedir: ${carrinho.map((p) => p.nome).join(', ')}. Total: ${moeda(total())}`;
+  window.open(`https://wa.me/5551999999999?text=${encodeURIComponent(texto)}`, '_blank');
+});

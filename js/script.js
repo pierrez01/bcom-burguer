@@ -5,28 +5,78 @@ const produtos = [
   { nome: 'Refrigerante lata', preco: 6, cat: 'bebida', foto: 'refrigerante.jpg' },
 ];
 const quantidades = produtos.map(() => 0);
+
+// APIs gratuitas (chave de teste "1"): TheMealDB para comidas, TheCocktailDB para bebidas.
+// Elas não informam preço: defina aqui o preço de cada fonte.
+const MEAL = 'https://www.themealdb.com/api/json/v1/1';
+const DRINK = 'https://www.thecocktaildb.com/api/json/v1/1';
+const fontes = [
+  { url: `${MEAL}/search.php?s=burger`, cat: 'lanche', preco: 28 },
+  { url: `${MEAL}/search.php?s=sandwich`, cat: 'lanche', preco: 24 },
+  { url: `${MEAL}/search.php?s=fries`, cat: 'porcao', preco: 18 },
+  { url: `${DRINK}/filter.php?a=Non_Alcoholic`, cat: 'bebida', preco: 12 },
+];
+const LIMITE = 4; // máximo de itens por fonte
 const $ = (s) => document.querySelector(s);
 const moeda = (v) => v.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
 const total = () => produtos.reduce((soma, p, i) => soma + p.preco * quantidades[i], 0);
 
-$('#lista').innerHTML = produtos.map((p, i) => `
+const limpar = (t) => String(t).replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
+
+const cartao = (p, i) => `
   <article class="card" data-cat="${p.cat}">
-    <img src="img/${p.foto}" alt="${p.nome}" loading="lazy">
+    <img src="${limpar(p.foto.startsWith('https://') ? p.foto : `img/${p.foto}`)}" alt="${limpar(p.nome)}" loading="lazy">
     <div class="info">
-      <h3>${p.nome}</h3>
+      <h3>${limpar(p.nome)}</h3>
       <span class="preco">${moeda(p.preco)}</span>
       <button class="botao" data-id="${i}">Adicionar</button>
     </div>
   </article>
-`).join('');
+`;
+
+function filtrar() {
+  const { cat } = $('.filtro.ativo').dataset;
+  document.querySelectorAll('.card').forEach((card) => {
+    card.hidden = cat !== 'todos' && card.dataset.cat !== cat;
+  });
+}
+
+async function carregarDaApi() {
+  $('#status-api').textContent = 'Carregando mais itens...';
+  const respostas = await Promise.allSettled(fontes.map(async (fonte) => {
+    const resposta = await fetch(fonte.url);
+    if (!resposta.ok) throw new Error(`Erro ${resposta.status}`);
+    const dados = await resposta.json();
+    return (dados.meals || dados.drinks || []).slice(0, LIMITE).map((item) => ({
+      nome: item.strMeal || item.strDrink,
+      foto: item.strMealThumb || item.strDrinkThumb,
+      cat: fonte.cat,
+      preco: fonte.preco,
+    }));
+  }));
+
+  respostas.filter((r) => r.status === 'fulfilled').flatMap((r) => r.value).forEach((p) => {
+    if (produtos.some((q) => q.nome === p.nome)) return;
+    produtos.push(p);
+    quantidades.push(0);
+    $('#lista').insertAdjacentHTML('beforeend', cartao(p, produtos.length - 1));
+  });
+
+  filtrar();
+  $('#status-api').textContent = respostas.some((r) => r.status === 'rejected')
+    ? 'Alguns itens não carregaram. Atualize a página para tentar de novo.'
+    : '';
+}
+
+$('#lista').innerHTML = produtos.map(cartao).join('');
 
 function atualizar() {
   $('#itens').innerHTML = produtos.map((p, i) => quantidades[i] ? `
     <li>
-      <span>${p.nome}</span>
-      <button data-id="${i}" data-passo="-1" aria-label="Remover um ${p.nome}">−</button>
+      <span>${limpar(p.nome)}</span>
+      <button data-id="${i}" data-passo="-1" aria-label="Remover um ${limpar(p.nome)}">−</button>
       <span>${quantidades[i]}</span>
-      <button data-id="${i}" data-passo="1" aria-label="Adicionar um ${p.nome}">+</button>
+      <button data-id="${i}" data-passo="1" aria-label="Adicionar um ${limpar(p.nome)}">+</button>
     </li>` : '').join('') || '<li>Seu pedido está vazio. Escolha um item no cardápio.</li>';
   $('#total').textContent = `Total: ${moeda(total())}`;
   $('#contador').textContent = quantidades.reduce((a, b) => a + b, 0);
@@ -58,9 +108,7 @@ $('#itens').addEventListener('click', (e) => {
 document.querySelectorAll('.filtro').forEach((botao) => {
   botao.addEventListener('click', () => {
     document.querySelectorAll('.filtro').forEach((b) => b.classList.toggle('ativo', b === botao));
-    document.querySelectorAll('.card').forEach((card) => {
-      card.hidden = botao.dataset.cat !== 'todos' && card.dataset.cat !== botao.dataset.cat;
-    });
+    filtrar();
   });
 });
 
@@ -74,3 +122,4 @@ $('#enviar').addEventListener('click', () => {
 });
 
 atualizar();
+carregarDaApi();

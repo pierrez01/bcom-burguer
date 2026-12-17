@@ -70,6 +70,46 @@ async function carregarDaApi() {
 
 $('#lista').innerHTML = produtos.map(cartao).join('');
 
+// Carrossel: usa os produtos fixos (executa antes de os itens da API chegarem)
+const trilho = $('#trilho');
+trilho.innerHTML = produtos.map((p, i) => `
+  <div class="slide">
+    <img src="img/${p.foto}" alt="${limpar(p.nome)}">
+    <div class="slide-info">
+      <h3>${limpar(p.nome)}</h3>
+      <span class="preco">${moeda(p.preco)}</span>
+      <button class="botao" data-id="${i}">Adicionar</button>
+    </div>
+  </div>
+`).join('');
+
+const totalSlides = trilho.children.length;
+$('#pontos').innerHTML = [...trilho.children]
+  .map((_, i) => `<button class="ponto" data-slide="${i}" aria-label="Ir para o destaque ${i + 1}"></button>`)
+  .join('');
+
+const slideAtual = () => Math.round(trilho.scrollLeft / trilho.clientWidth);
+const irPara = (n) => trilho.scrollTo({ left: ((n + totalSlides) % totalSlides) * trilho.clientWidth });
+const marcarPonto = () => document.querySelectorAll('.ponto')
+  .forEach((ponto, i) => ponto.classList.toggle('ativo', i === slideAtual()));
+
+trilho.style.scrollBehavior = matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth';
+trilho.addEventListener('scroll', marcarPonto);
+$('#anterior').addEventListener('click', () => irPara(slideAtual() - 1));
+$('#proximo').addEventListener('click', () => irPara(slideAtual() + 1));
+$('#pontos').addEventListener('click', (e) => {
+  const { slide } = e.target.dataset;
+  if (slide !== undefined) irPara(Number(slide));
+});
+
+// Troca automática a cada 5s; pausa com o mouse ou o foco no carrossel
+if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+  setInterval(() => {
+    if (!$('.carrossel').matches(':hover, :focus-within')) irPara(slideAtual() + 1);
+  }, 5000);
+}
+marcarPonto();
+
 function atualizar() {
   $('#itens').innerHTML = produtos.map((p, i) => quantidades[i] ? `
     <li>
@@ -90,13 +130,15 @@ function avisar(mensagem) {
   tempo = setTimeout(() => $('#aviso').classList.remove('visivel'), 2000);
 }
 
-$('#lista').addEventListener('click', (e) => {
+function adicionar(e) {
   const { id } = e.target.dataset;
   if (id === undefined) return;
   quantidades[id]++;
   atualizar();
   avisar(`${produtos[id].nome} adicionado`);
-});
+}
+$('#lista').addEventListener('click', adicionar);
+trilho.addEventListener('click', adicionar);
 
 $('#itens').addEventListener('click', (e) => {
   const { id, passo } = e.target.dataset;
